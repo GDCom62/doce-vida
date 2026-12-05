@@ -352,7 +352,7 @@ with st.sidebar:
 if menu == "🛒 Frente de Caixa (PDV)":
     st.markdown("<h1 style='text-align: center; color: #1E3D59; font-size: 32px;'>🛒 Caixa </h1>", unsafe_allow_html=True)
 
-        conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     cursor.execute("""
         SELECT id,
