@@ -352,18 +352,17 @@ with st.sidebar:
 if menu == "🛒 Frente de Caixa (PDV)":
     st.markdown("<h1 style='text-align: center; color: #1E3D59; font-size: 32px;'>🛒 Caixa </h1>", unsafe_allow_html=True)
 
-    conn = sqlite3.connect(DB_NAME)
+        conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     cursor.execute("""
         SELECT id,
                codigo_barras, 
-               COALESCE(NULLIF(produto_base, ''), nome) as grupo_mestre, 
                nome, 
                preco_venda, 
                estoque_atual,
                data_validade
         FROM produtos 
-        ORDER BY grupo_mestre ASC, nome ASC
+        ORDER BY nome ASC
     """)
     lista_produtos_db = cursor.fetchall()
     conn.close()
@@ -371,7 +370,7 @@ if menu == "🛒 Frente de Caixa (PDV)":
     agora_br = datetime.utcnow() - timedelta(hours=3)
     hoje_pdv = agora_br.date()
     vencendo_pdv = []
-    for _, _, _, nome_p, _, est, val_str in lista_produtos_db:
+    for _, _, nome_p, _, est, val_str in lista_produtos_db:
         if est > 0 and val_str and str(val_str).strip() not in ["", "None", "NaT"]:
             try:
                 dt_v = datetime.strptime(str(val_str)[:10], "%Y-%m-%d").date()
@@ -384,46 +383,27 @@ if menu == "🛒 Frente de Caixa (PDV)":
     if vencendo_pdv:
         st.warning("⚠️ **Atenção Validade:** " + " | ".join(vencendo_pdv))
 
-    # Monta a árvore de produtos: Grupo Mestre (X, Y, Z) -> Subitens com seus Códigos de Barras (Xa, Xb, Xc)
-    arvore_produtos = {}
-    for pid, cod, grupo, nome_comp, preco, est, val_str in lista_produtos_db:
-        if grupo not in arvore_produtos:
-            arvore_produtos[grupo] = []
+    # Monta a lista única e direta de produtos para escolha no Caixa
+    opcoes_produtos = {"-- Selecione o Produto --": None}
+    for pid, cod, nome_comp, preco, est, val_str in lista_produtos_db:
         val_fmt = ""
         if val_str and str(val_str).strip() not in ["", "None", "NaT"]:
             try:
                 val_fmt = f" | Val: {datetime.strptime(str(val_str)[:10], '%Y-%m-%d').strftime('%d/%m/%Y')}"
             except ValueError:
                 pass
-        arvore_produtos[grupo].append({
-            "id": pid,
-            "codigo": cod,
-            "nome_completo": nome_comp,
-            "preco": preco,
-            "estoque": est,
-            "validade_fmt": val_fmt
-        })
+        label_prod = f"{nome_comp} [Cód: {cod}] — R$ {preco:.2f}{val_fmt}"
+        opcoes_produtos[label_prod] = cod
 
-    # -------------------- PASSO 1: ÁRVORE DE SELEÇÃO DO PRODUTO --------------------
+    # -------------------- PASSO 1: ESCOLHA DIRETA DO PRODUTO --------------------
     st.markdown("### 1️⃣ Escolher Produto")
     with st.container(border=True):
-        col_sel1, col_sel2, col_sel3 = st.columns([1.1, 1.4, 1.7])
+        col_sel1, col_sel2 = st.columns([1.2, 2.5])
         with col_sel1:
             input_codigo = st.text_input("🔫 Leitor (Cód. Barras):", key="pdv_cod_barras", placeholder="Bipe o código...")
         with col_sel2:
-            lista_grupos = ["-- 1. Escolha o Grupo --"] + list(arvore_produtos.keys())
-            grupo_escolhido = st.selectbox("Grupo / Produto Mestre:", options=lista_grupos, key="pdv_grupo")
-        with col_sel3:
-            if grupo_escolhido in arvore_produtos:
-                opcoes_filhos = {
-                    f"↳ {v['nome_completo']} [Cód: {v['codigo']}] — R$ {v['preco']:.2f}{v['validade_fmt']}": v["codigo"]
-                    for v in arvore_produtos[grupo_escolhido]
-                }
-                filho_label = st.selectbox("2. Subitem / Código Vinculado:", options=list(opcoes_filhos.keys()), key="pdv_filho")
-                codigo_da_arvore = opcoes_filhos[filho_label]
-            else:
-                st.selectbox("2. Subitem / Código Vinculado:", options=["-- Selecione o grupo ao lado --"], disabled=True)
-                codigo_da_arvore = None
+            produto_label = st.selectbox("Produto:", options=list(opcoes_produtos.keys()), key="pdv_produto_direto")
+            codigo_da_lista = opcoes_produtos[produto_label]
 
         with st.form("form_lancar_item", clear_on_submit=True):
             col_q1, col_q2 = st.columns([1.0, 2.5])
@@ -434,11 +414,12 @@ if menu == "🛒 Frente de Caixa (PDV)":
                 st.write("")
                 btn_adicionar = st.form_submit_button("➕ ADICIONAR NA COMPRA", type="primary", use_container_width=True)
             
-            with st.expander("🏷️ Aplicar desconto"):
+            with st.expander("🏷️ Aplicar desconto apenas neste item (Opcional)"):
                 desconto_item = st.number_input("Valor do Desconto no Item (R$):", min_value=0.0, value=0.0, step=0.50, format="%.2f")
 
         if btn_adicionar:
-            cod_final = input_codigo.strip() if input_codigo.strip() else codigo_da_arvore
+            cod_final = input_codigo.strip() if input_codigo.strip() else codigo_da_lista
+
             
             if cod_final:
                 conn = sqlite3.connect(DB_NAME)
