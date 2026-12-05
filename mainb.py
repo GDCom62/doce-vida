@@ -610,16 +610,24 @@ if menu == "🛒 Frente de Caixa (PDV)":
             st.session_state.carrinho_novo = []
             st.rerun()
 
-        # Exibição do Recibo Final com Prévia e Botão Verde de Alto Contraste
+       
+       # Exibição do Recibo Final com Impressão Automática ao Fechar a Venda
     if st.session_state.ultimo_recibo:
         with st.container(border=True):
-            st.success(f"🎉 Venda #{st.session_state.ultimo_recibo['numero']:06d} concluída com sucesso!")
+            st.success(f"🎉 Venda #{st.session_state.ultimo_recibo['numero']:06d} concluída! Enviando para impressão...")
             col_r1, col_r2 = st.columns([1.5, 1.0])
             with col_r1:
-                st.write("**Pré-visualização do Comprovante para Impressão:**")
+                st.write("**Comprovante Emitido:**")
                 st.code(st.session_state.ultimo_recibo["texto"], language="text")
             with col_r2:
                 texto_rec_esc = st.session_state.ultimo_recibo["texto"].replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
+                deve_imprimir_agora = st.session_state.ultimo_recibo.get("imprimir_auto", False)
+                
+                # Desliga a flag automática para não reimprimir sozinho se a página atualizar
+                st.session_state.ultimo_recibo["imprimir_auto"] = False
+
+                script_auto = "setTimeout(imprimirReciboVenda, 400);" if deve_imprimir_agora else ""
+
                 html_imp_recibo = f"""
                 <button onclick="imprimirReciboVenda()" style="
                     width: 100%;
@@ -633,13 +641,13 @@ if menu == "🛒 Frente de Caixa (PDV)":
                     cursor: pointer;
                     margin-bottom: 10px;
                 ">
-                    🖨️ IMPRIMIR RECIBO AGORA
+                    🖨️ REIMPRIMIR RECIBO
                 </button>
                 <script>
                 function imprimirReciboVenda() {{
                     var janela = window.open('', '_blank', 'width=450,height=650');
                     if (!janela) {{
-                        alert('Por favor, permita pop-ups neste site para imprimir.');
+                        alert('Por favor, permita pop-ups neste site (no ícone da barra de endereço) para a impressão automática funcionar.');
                         return;
                     }}
                     janela.document.write('<html><head><title>Recibo de Venda</title>');
@@ -654,6 +662,7 @@ if menu == "🛒 Frente de Caixa (PDV)":
                         janela.close();
                     }}, 300);
                 }}
+                {script_auto}
                 </script>
                 """
                 components.html(html_imp_recibo, height=72)
@@ -669,6 +678,7 @@ if menu == "🛒 Frente de Caixa (PDV)":
                 if st.button("🆕 Iniciar Nova Venda", type="primary", use_container_width=True):
                     st.session_state.ultimo_recibo = None
                     st.rerun()
+
 
 # ==============================================================================
 # MÓDULO 2: ALMOXARIFADO EM ÁRVORE (GRUPO X -> CÓDIGOS Xa, Xb, Xc)
