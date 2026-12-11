@@ -18,11 +18,25 @@ st.markdown("""
         background-color: #F4F1EA !important;
         color: #1F2937 !important;
     }
-    /* Barra lateral em tom pastel suave */
+       /* Barra lateral (Menu Principal) em Azul Marinho com letras brancas de alto contraste */
     [data-testid="stSidebar"] {
-        background-color: #E8E4D9 !important;
-        border-right: 1px solid #D1CBB8 !important;
+        background-color: #1E3D59 !important;
+        border-right: 2px solid #14293D !important;
     }
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
+        color: #FFFFFF !important;
+    }
+    /* Ajusta o texto da área de upload de backup para não ficar branco sobre fundo claro */
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] * {
+        color: #1E3D59 !important;
+    }
+
     /* Cartões (containers com borda) em branco leitoso para destacar os blocos */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #FFFFFF !important;
