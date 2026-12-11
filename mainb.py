@@ -709,8 +709,8 @@ elif menu == "📦 Almoxarifado / Estoque":
                preco_custo AS [Preço Custo (R$)],
                preco_venda AS [Preço Venda (R$)], 
                estoque_atual AS [Estoque],
-               data_compra AS [Data Compra],
-               data_validade AS [Validade]
+               COALESCE(strftime('%d/%m/%Y', data_compra), data_compra) AS [Data Compra],
+               COALESCE(strftime('%d/%m/%Y', data_validade), data_validade) AS [Validade]
         FROM produtos
         ORDER BY produto_base ASC, nome ASC
     """, conn)
@@ -725,12 +725,12 @@ elif menu == "📦 Almoxarifado / Estoque":
             val_str = row["Validade"]
             if val_str and str(val_str).strip() not in ["", "None", "NaT"]:
                 try:
-                    dt_val = datetime.strptime(str(val_str)[:10], "%Y-%m-%d").date()
+                    dt_val = datetime.strptime(str(val_str)[:10], "%d/%m/%Y").date()
                     dias_restantes = (dt_val - hoje).days
                     if dias_restantes < 0:
-                        alertas_validade.append(f"🔴 **VENCIDO há {abs(dias_restantes)} dia(s):** {row['Descrição do Subitem']} (Cód: {row['Cód. Barras Filho (Xa, Xb)']}) | Val: {dt_val.strftime('%d/%m/%Y')}")
+                        alertas_validade.append(f"🔴 **VENCIDO há {abs(dias_restantes)} dia(s):** {row['Descrição do Subitem']} (Cód: {row['Cód. Barras Filho (Xa, Xb)']}) | Val: {val_str}")
                     elif dias_restantes <= 7:
-                        alertas_validade.append(f"🟡 **VENCE EM {dias_restantes} DIA(S):** {row['Descrição do Subitem']} (Cód: {row['Cód. Barras Filho (Xa, Xb)']}) | Val: {dt_val.strftime('%d/%m/%Y')}")
+                        alertas_validade.append(f"🟡 **VENCE EM {dias_restantes} DIA(S):** {row['Descrição do Subitem']} (Cód: {row['Cód. Barras Filho (Xa, Xb)']}) | Val: {val_str}")
                 except ValueError:
                     pass
         
