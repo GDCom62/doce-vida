@@ -843,21 +843,24 @@ elif menu == "📦 Almoxarifado / Estoque":
                     st.success("✅ Níveis de estoque adequados!")
 
 # ==============================================================================
-# MÓDULO 3: CADASTROS (CLIENTES E EQUIPE)
+# MÓDULO 3: CADASTROS (CLIENTES E EQUIPE COM LISTAGEM NA TELA)
 # ==============================================================================
-elif menu == "👥 Cadastros":
+elif menu == "👥 Cadastros (Clientes/Equipe)":
     st.header("Controle de Clientes e Funcionários de Acesso")
     
     tab_clientes, tab_funcionarios = st.tabs(["👥 Clientes Fidelidade", "🔐 Funcionários & Cargos"])
     
     with tab_clientes:
         with st.container(border=True):
-            st.subheader("Cadastro de Novo Cliente")
-            with st.form("form_cliente"):
+            st.subheader("Cadastrar Novo Cliente")
+            with st.form("form_cliente", clear_on_submit=True):
                 cl_nome = st.text_input("Nome Completo")
-                cl_cpf = st.text_input("CPF")
-                cl_tel = st.text_input("Telefone de Contato")
-                btn_cliente = st.form_submit_button("Cadastrar Cliente")
+                col_c1, col_c2 = st.columns(2)
+                with col_c1:
+                    cl_cpf = st.text_input("CPF")
+                with col_c2:
+                    cl_tel = st.text_input("Telefone de Contato")
+                btn_cliente = st.form_submit_button("✅ Cadastrar Cliente", type="primary", use_container_width=True)
                 
                 if btn_cliente:
                     if cl_nome.strip() and cl_cpf.strip():
@@ -870,22 +873,43 @@ elif menu == "👥 Cadastros":
                             )
                             conn.commit()
                             st.success(f"🎉 Cliente '{cl_nome}' cadastrado com sucesso!")
+                            st.rerun()
                         except sqlite3.IntegrityError:
                             st.error("❌ Erro: Este CPF já está cadastrado no sistema.")
                         finally:
                             conn.close()
                     else:
                         st.error("⚠️ Nome e CPF são obrigatórios.")
+
+        st.write("")
+        with st.container(border=True):
+            st.subheader("📋 Lista de Clientes Cadastrados")
+            conn = sqlite3.connect(DB_NAME)
+            df_clientes = pd.read_sql_query("""
+                SELECT id AS [ID], nome AS [Nome Completo], cpf AS [CPF], telefone AS [Telefone] 
+                FROM clientes 
+                ORDER BY nome ASC
+            """, conn)
+            conn.close()
+            
+            if not df_clientes.empty:
+                st.dataframe(df_clientes, use_container_width=True, hide_index=True)
+            else:
+                st.info("Nenhum cliente cadastrado ainda.")
                     
     with tab_funcionarios:
         with st.container(border=True):
-            st.subheader("Controle de Credenciais de Acesso")
-            with st.form("form_func"):
+            st.subheader("Cadastrar Novo Funcionário")
+            with st.form("form_func", clear_on_submit=True):
                 f_nome = st.text_input("Nome do Colaborador")
-                f_user = st.text_input("Usuário para Login")
-                f_senha = st.text_input("Senha de Acesso", type="password")
-                f_cargo = st.selectbox("Cargo Operacional", ["Operador de Caixa", "Gerente", "Almoxarife"])
-                btn_func = st.form_submit_button("Salvar Novo Funcionário")
+                col_f1, col_f2, col_f3 = st.columns(3)
+                with col_f1:
+                    f_user = st.text_input("Usuário para Login")
+                with col_f2:
+                    f_senha = st.text_input("Senha de Acesso", type="password")
+                with col_f3:
+                    f_cargo = st.selectbox("Cargo Operacional", ["Operador de Caixa", "Gerente", "Almoxarife"])
+                btn_func = st.form_submit_button("✅ Salvar Novo Funcionário", type="primary", use_container_width=True)
                 
                 if btn_func:
                     if f_nome.strip() and f_user.strip() and f_senha.strip():
@@ -898,12 +922,30 @@ elif menu == "👥 Cadastros":
                             )
                             conn.commit()
                             st.success(f"🔐 Credenciais criadas para {f_nome} ({f_cargo})!")
+                            st.rerun()
                         except sqlite3.IntegrityError:
                             st.error("❌ Erro: Este nome de usuário já está em uso.")
                         finally:
                             conn.close()
                     else:
                         st.error("⚠️ Todos os campos de credenciais são obrigatórios.")
+
+        st.write("")
+        with st.container(border=True):
+            st.subheader("📋 Equipe com Acesso ao Sistema")
+            conn = sqlite3.connect(DB_NAME)
+            df_func = pd.read_sql_query("""
+                SELECT id AS [ID], nome AS [Colaborador], usuario AS [Usuário], cargo AS [Cargo] 
+                FROM funcionarios 
+                ORDER BY nome ASC
+            """, conn)
+            conn.close()
+            
+            if not df_func.empty:
+                st.dataframe(df_func, use_container_width=True, hide_index=True)
+            else:
+                st.info("Nenhum funcionário cadastrado.")
+
 
 # ==============================================================================
 # MÓDULO 4: RELATÓRIOS DE VENDAS E FECHAMENTO DIÁRIO PARA IMPRESSÃO
