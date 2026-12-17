@@ -13,61 +13,58 @@ st.set_page_config(page_title="Doce Vida PDV - Gestão Integrada", page_icon="�
 # ==============================================================================
 st.markdown("""
     <style>
-    /* Fundo principal suave (tom creme/areia claro para descanso visual) */
+    /* Fundo principal em Azul Marinho com fontes claras de alto contraste */
     .stApp {
-        background-color: #F4F1EA !important;
-        color: #1F2937 !important;
-    }
-       /* Barra lateral (Menu Principal) em Azul Marinho com letras brancas de alto contraste */
-    [data-testid="stSidebar"] {
         background-color: #1E3D59 !important;
-        border-right: 2px solid #14293D !important;
-    }
-    [data-testid="stSidebar"] h1,
-    [data-testid="stSidebar"] h2,
-    [data-testid="stSidebar"] h3,
-    [data-testid="stSidebar"] p,
-    [data-testid="stSidebar"] label,
-    [data-testid="stSidebar"] span,
-    [data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
         color: #FFFFFF !important;
     }
-    /* Ajusta o texto da área de upload de backup para não ficar branco sobre fundo claro */
-    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] * {
-        color: #1E3D59 !important;
+    .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
+        color: #FFFFFF !important;
     }
-
-    /* Cartões (containers com borda) em branco leitoso para destacar os blocos */
+    /* Barra lateral (Menu Principal / Abertura de Pastas) em Vinho Escuro */
+    [data-testid="stSidebar"] {
+        background-color: #4A0E1C !important;
+        border-right: 2px solid #2D060F !important;
+    }
+    [data-testid="stSidebar"] * {
+        color: #FFFFFF !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] * {
+        color: #4A0E1C !important;
+    }
+    /* Cartões internos em branco para leitura nítida dos campos e tabelas */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #FFFFFF !important;
-        border: 1.5px solid #CBD5E1 !important;
+        border: 2px solid #0F2537 !important;
         border-radius: 12px !important;
-        padding: 12px !important;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
+        padding: 14px !important;
     }
-    /* Rótulos maiores e escuros para leitura fácil */
-    .stSelectbox label, .stTextInput label, .stNumberInput label, .stDateInput label {
-        font-size: 18px !important;
-        font-weight: 700 !important;
+    /* Rótulos dentro dos cartões brancos em Azul Marinho escuro */
+    [data-testid="stVerticalBlockBorderWrapper"] label,
+    [data-testid="stVerticalBlockBorderWrapper"] p,
+    [data-testid="stVerticalBlockBorderWrapper"] span,
+    [data-testid="stVerticalBlockBorderWrapper"] h1,
+    [data-testid="stVerticalBlockBorderWrapper"] h2,
+    [data-testid="stVerticalBlockBorderWrapper"] h3 {
         color: #1E3D59 !important;
+        font-weight: 700 !important;
     }
-    /* Botões Primários de Alto Contraste (Azul Profundo com Texto Branco) */
+    /* Botões Principais em Dourado/Âmbar de Alto Contraste */
     .stButton > button[kind="primary"], .stFormSubmitButton > button {
-        background-color: #1E3D59 !important;
+        background-color: #D97706 !important;
         color: #FFFFFF !important;
-        border: 2px solid #14293D !important;
+        border: 2px solid #92400E !important;
         min-height: 54px !important;
         font-size: 18px !important;
         font-weight: 800 !important;
         border-radius: 10px !important;
     }
     .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button:hover {
-        background-color: #14293D !important;
-        border-color: #0D1B2A !important;
+        background-color: #B45309 !important;
     }
     /* Botões Secundários com Contraste Nítido */
     .stButton > button[kind="secondary"], .stDownloadButton > button {
-        background-color: #FFFFFF !important;
+        background-color: #F8FAFC !important;
         color: #1E3D59 !important;
         border: 2px solid #1E3D59 !important;
         min-height: 48px !important;
@@ -137,7 +134,7 @@ def gerar_relatorio_fechamento_dia(data_filtro, df_dia):
     acrescimo_dia = df_dia["Acréscimo (R$)"].sum() if "Acréscimo (R$)" in df_dia.columns else 0.0
     total_dia = df_dia["Total Pago (R$)"].sum()
 
-    totais_pgto = {"Dinheiro": 0.0, "Pix": 0.0, "Débito": 0.0, "Crédito": 0.0}
+    totais_pgto = {"Dinheiro": 0.0, "Moeda Saquá": 0.0, "Pix": 0.0, "Débito": 0.0, "Crédito": 0.0}
     for registro in df_dia["Formas de Pagto"].dropna():
         partes = registro.split("|")
         for p in partes:
@@ -163,12 +160,12 @@ def gerar_relatorio_fechamento_dia(data_filtro, df_dia):
         f"TOTAL DE ACRÉSCIMOS:         +R$ {acrescimo_dia:8.2f}",
         f"FATURAMENTO LÍQUIDO DO DIA:   R$ {total_dia:8.2f}",
         "------------------------------------------",
-        "RESUMO POR FORMA DE PAGAMENTO:",
+               "RESUMO POR FORMA DE PAGAMENTO:",
         f"  Dinheiro:                   R$ {totais_pgto['Dinheiro']:8.2f}",
+        f"  Moeda Saquá:                R$ {totais_pgto['Moeda Saquá']:8.2f}",
         f"  Pix:                        R$ {totais_pgto['Pix']:8.2f}",
         f"  Cartão de Débito:           R$ {totais_pgto['Débito']:8.2f}",
         f"  Cartão de Crédito:          R$ {totais_pgto['Crédito']:8.2f}",
-        "------------------------------------------",
         "CUPONS REGISTRADOS NO DIA:"
     ]
 
@@ -397,16 +394,32 @@ if menu == "🛒 Frente de Caixa (PDV)":
     if vencendo_pdv:
         st.warning("⚠️ **Atenção Validade:** " + " | ".join(vencendo_pdv))
 
-    # Monta a lista única e direta de produtos para escolha no Caixa
+       st.markdown("<h1 style='text-align: center; color: #FFFFFF; font-size: 32px;'>🛒 Caixa - Frente de Loja</h1>", unsafe_allow_html=True)
+
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT id,
+               codigo_barras, 
+               COALESCE(NULLIF(produto_base, ''), '') as base,
+               nome, 
+               preco_venda, 
+               estoque_atual
+        FROM produtos 
+        ORDER BY base ASC, nome ASC
+    """)
+    lista_produtos_db = cursor.fetchall()
+    conn.close()
+
+    # Monta a lista única com "Produto Base - Subitem" e SEM data de validade no Caixa
     opcoes_produtos = {"-- Selecione o Produto --": None}
-    for pid, cod, nome_comp, preco, est, val_str in lista_produtos_db:
-        val_fmt = ""
-        if val_str and str(val_str).strip() not in ["", "None", "NaT"]:
-            try:
-                val_fmt = f" | Val: {datetime.strptime(str(val_str)[:10], '%Y-%m-%d').strftime('%d/%m/%Y')}"
-            except ValueError:
-                pass
-        label_prod = f"{nome_comp} [Cód: {cod}] — R$ {preco:.2f}{val_fmt}"
+    for pid, cod, base, nome_comp, preco, est in lista_produtos_db:
+        if base and base.lower() not in nome_comp.lower():
+            desc_exibicao = f"{base} - {nome_comp}"
+        else:
+            desc_exibicao = nome_comp
+            
+        label_prod = f"{desc_exibicao} [Cód: {cod}] — R$ {preco:.2f}"
         opcoes_produtos[label_prod] = cod
 
     # -------------------- PASSO 1: ESCOLHA DIRETA DO PRODUTO --------------------
@@ -433,20 +446,21 @@ if menu == "🛒 Frente de Caixa (PDV)":
 
         if btn_adicionar:
             cod_final = input_codigo.strip() if input_codigo.strip() else codigo_da_lista
-
             
             if cod_final:
                 conn = sqlite3.connect(DB_NAME)
                 cursor = conn.cursor()
                 cursor.execute(
-                    "SELECT id, codigo_barras, nome, preco_venda, estoque_atual FROM produtos WHERE codigo_barras = ? OR nome LIKE ?", 
+                    "SELECT id, codigo_barras, COALESCE(NULLIF(produto_base, ''), ''), nome, preco_venda, estoque_atual FROM produtos WHERE codigo_barras = ? OR nome LIKE ?", 
                     (cod_final, f"%{cod_final}%")
                 )
                 prod_achado = cursor.fetchone()
                 conn.close()
                 
                 if prod_achado:
-                    pid, cod_barras, nome_prod, v_unit, estoque_disp = prod_achado
+                    pid, cod_barras, base_p, nome_prod, v_unit, estoque_disp = prod_achado
+                    nome_final_nota = f"{base_p} - {nome_prod}" if (base_p and base_p.lower() not in nome_prod.lower()) else nome_prod
+                    
                     qtd_no_carrinho = sum(
                         item["Quantidade"] for item in st.session_state.carrinho_novo if item["Código"] == cod_barras
                     )
@@ -456,20 +470,20 @@ if menu == "🛒 Frente de Caixa (PDV)":
                             "Seq": len(st.session_state.carrinho_novo) + 1,
                             "ID_Prod": pid,
                             "Código": cod_barras,
-                            "Descrição do Produto": nome_prod,
+                            "Descrição do Produto": nome_final_nota,
                             "Quantidade": qtd_item,
                             "Valor Unitário": float(v_unit),
                             "Desconto Item": float(desconto_item),
                             "Valor Total": float(v_tot)
                         })
-                        st.toast(f"✅ {nome_prod} adicionado!")
+                        st.toast(f"✅ {nome_final_nota} adicionado!")
                         st.rerun()
                     else:
                         st.warning(f"⚠️ Estoque insuficiente. Disponível: {estoque_disp} un.")
                 else:
                     st.error("❌ Código de barras ou produto não encontrado.")
             else:
-                st.warning("⚠️ Bipe um código de barras ou escolha um grupo e subitem na árvore.")
+                st.warning("⚠️ Bipe um código de barras ou escolha um produto na lista.")
 
 
     # -------------------- PASSO 2: ITENS DA COMPRA --------------------
@@ -536,17 +550,19 @@ if menu == "🛒 Frente de Caixa (PDV)":
             unsafe_allow_html=True
         )
 
-        col_p1, col_p2, col_p3, col_p4 = st.columns(4)
+        col_p1, col_p2, col_p3, col_p4, col_p5 = st.columns(5)
         with col_p1:
             val_dinheiro = st.number_input("💵 Dinheiro (R$)", min_value=0.0, value=0.0, step=1.0, format="%.2f")
         with col_p2:
-            val_pix = st.number_input("💠 Pix (R$)", min_value=0.0, value=0.0, step=1.0, format="%.2f")
+            val_saqua = st.number_input("🪙 Moeda Saquá", min_value=0.0, value=0.0, step=1.0, format="%.2f")
         with col_p3:
-            val_debito = st.number_input("💳 Débito (R$)", min_value=0.0, value=0.0, step=1.0, format="%.2f")
+            val_pix = st.number_input("💠 Pix (R$)", min_value=0.0, value=0.0, step=1.0, format="%.2f")
         with col_p4:
+            val_debito = st.number_input("💳 Débito (R$)", min_value=0.0, value=0.0, step=1.0, format="%.2f")
+        with col_p5:
             val_credito = st.number_input("💳 Crédito (R$)", min_value=0.0, value=0.0, step=1.0, format="%.2f")
 
-        total_recebido = val_dinheiro + val_pix + val_debito + val_credito
+        total_recebido = val_dinheiro + val_saqua + val_pix + val_debito + val_credito
         pagamentos_eletronicos = val_pix + val_debito + val_credito
         valor_restante = max(0.0, total_compra - total_recebido)
         excesso_eletronico = pagamentos_eletronicos > (total_compra + 0.009)
@@ -554,6 +570,7 @@ if menu == "🛒 Frente de Caixa (PDV)":
 
         formas_previa = []
         if val_dinheiro > 0: formas_previa.append(f"Dinheiro: R$ {val_dinheiro:.2f}")
+        if val_saqua > 0: formas_previa.append(f"Moeda Saquá: R$ {val_saqua:.2f}")
         if val_pix > 0: formas_previa.append(f"Pix: R$ {val_pix:.2f}")
         if val_debito > 0: formas_previa.append(f"Débito: R$ {val_debito:.2f}")
         if val_credito > 0: formas_previa.append(f"Crédito: R$ {val_credito:.2f}")
