@@ -394,7 +394,7 @@ if menu == "🛒 Frente de Caixa (PDV)":
     if vencendo_pdv:
         st.warning("⚠️ **Atenção Validade:** " + " | ".join(vencendo_pdv))
 
-       st.markdown("<h1 style='text-align: center; color: #FFFFFF; font-size: 32px;'>🛒 Caixa - Frente de Loja</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center; color: #FFFFFF; font-size: 32px;'>🛒 Caixa - Frente de Loja</h1>", unsafe_allow_html=True)
 
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
